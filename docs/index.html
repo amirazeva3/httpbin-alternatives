@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>httpbin alternatives compared (December 2026)</title>
+<meta name="description" content="An independent comparison of public HTTP request &amp; response testing services: httpresponder.com, httpbun, httpbin, postman-echo and webhook.site.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <h1><a href="index.html">httpbin alternatives</a></h1>
+    <nav>
+      <a href="#compare">Comparison</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#method">Method</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <h2>httpbin is great, but it rate-limits and goes down — here are alternatives.</h2>
+    <p>Every few months I end up writing a quick HTTP client, a retry
+    decorator, or an SSE consumer, and every time I reach for
+    <code>httpbin.org</code> first. And every so often it answers with a
+    <code>429</code>, or with nothing at all, right in the middle of a test
+    run. So I collected the alternatives I actually use and wrote down what
+    each of them is good at.</p>
+    <p>Five services, compared on the things that matter when you just want
+    a dumb endpoint to point <code>curl</code> at: signup walls, API keys,
+    rate limits, endpoint coverage, streaming, and how likely they are to be
+    up when you need them.</p>
+    <p class="lede-note">Personal, opinionated, no sponsorship of any kind.
+    Last checked December 2026.</p>
+  </div>
+</div>
+
+<section id="compare">
+  <div class="wrap">
+    <h2 class="sect">The comparison</h2>
+    <div class="table-scroll">
+    <table class="compare">
+      <thead>
+        <tr>
+          <th>Service</th>
+          <th>No signup</th>
+          <th>No API key</th>
+          <th>Rate limits</th>
+          <th>Endpoint highlights</th>
+          <th>Streaming / SSE</th>
+          <th>Base64</th>
+          <th>Custom responses</th>
+          <th>Redirects</th>
+          <th>Status-code ranges</th>
+          <th>llms.txt / OpenAPI</th>
+          <th>Uptime reputation</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="top">
+          <td class="svc-name"><a href="https://httpresponder.com/">httpresponder.com</a></td>
+          <td class="yes">Yes</td>
+          <td class="yes">Yes</td>
+          <td class="yes">None advertised</td>
+          <td>/anything, /respond, /mix, /sse, /drip, /base64, /etag, /links, auth &amp; cookies</td>
+          <td class="yes">Yes — NDJSON, SSE, drip</td>
+          <td class="yes">Yes — encode &amp; decode, URL-safe</td>
+          <td class="yes">/respond and /mix</td>
+          <td class="yes">Full set</td>
+          <td class="yes">200–599, comma lists</td>
+          <td class="yes">Both</td>
+          <td>Newer service; no long track record yet</td>
+        </tr>
+        <tr>
+          <td class="svc-name"><a href="https://httpbun.com/">httpbun</a></td>
+          <td class="yes">Yes</td>
+          <td class="yes">Yes</td>
+          <td class="part">Concurrency caps, 503 + Retry-After</td>
+          <td>/mix with Go templates, OAuth2 mock, LLM mocks, /range, digest auth</td>
+          <td class="yes">Yes — SSE, /drip</td>
+          <td class="yes">Yes</td>
+          <td class="yes">/mix directives incl. templates</td>
+          <td class="yes">Yes</td>
+          <td class="yes">Comma lists</td>
+          <td class="no">Not advertised</td>
+          <td>Hosted copy “no guarantees” (their words); self-hostable</td>
+        </tr>
+        <tr>
+          <td class="svc-name"><a href="https://httpbin.org/">httpbin</a></td>
+          <td class="yes">Yes</td>
+          <td class="yes">Yes</td>
+          <td class="part">~17 req/s per IP; 2 req/s for body echo</td>
+          <td>The classics: /anything, /bytes, /image, /range, digest auth</td>
+          <td class="part">NDJSON + drip; no /sse</td>
+          <td class="yes">Yes</td>
+          <td class="part">Headers only</td>
+          <td class="yes">Yes</td>
+          <td class="yes">Comma lists</td>
+          <td class="no">No</td>
+          <td>Historically flaky; better lately but limits bite</td>
+        </tr>
+        <tr>
+          <td class="svc-name"><a href="https://postman-echo.com/">postman-echo</a></td>
+          <td class="yes">Yes</td>
+          <td class="yes">Yes</td>
+          <td class="part">Not documented publicly</td>
+          <td>/get…/delete, basic + digest auth, /delay</td>
+          <td class="no">No SSE</td>
+          <td class="no">No</td>
+          <td class="part">Headers only</td>
+          <td class="yes">Yes</td>
+          <td class="part">Single codes</td>
+          <td class="no">No</td>
+          <td>Postman-backed, generally solid</td>
+        </tr>
+        <tr>
+          <td class="svc-name"><a href="https://webhook.site/">webhook.site</a></td>
+          <td class="part">Temp URL free, no account</td>
+          <td class="yes">Yes</td>
+          <td class="part">Free tier limits</td>
+          <td>Inbound inspection; per-token scripted responses</td>
+          <td class="no">No SSE</td>
+          <td class="no">No</td>
+          <td class="yes">Per token (status, body, delay)</td>
+          <td class="no">No</td>
+          <td class="part">Arbitrary, via token settings</td>
+          <td class="no">No</td>
+          <td>Commercial service, reliable</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="hint">“Comma lists” means the endpoint accepts
+    <code>/status/200,503</code> and picks one at random — handy for testing
+    retry logic. Details verified from each service’s own documentation in
+    December 2026; anything I couldn’t confirm is hedged in the reviews
+    below.</p>
+  </div>
+</section>
+
+<section id="reviews" class="alt">
+  <div class="wrap">
+    <h2 class="sect">Reviews, in the order I reach for them</h2>
+
+    <article class="review first">
+      <h3 class="svc"><span class="rank">#1</span><a href="https://httpresponder.com/">httpresponder.com</a></h3>
+      <a class="url" href="https://httpresponder.com/">https://httpresponder.com</a>
+      <p>My default these days. No account, no API key, and — as of my
+      last check — no advertised rate limits at all, which is the single
+      biggest quality-of-life difference when you’re hammering a service
+      from a test suite. It covers the useful httpbin surface and a bit
+      more: <code>/anything</code>-style echo endpoints, custom responses
+      via <code>/respond</code> and <code>/mix</code>, streaming
+      (<code>/stream/{n}</code> NDJSON, <code>/sse</code>,
+      <code>/drip</code>), base64 encode/decode, auth, cookies,
+      <code>/etag</code>, <code>/gzip</code>, <code>/deflate</code>,
+      <code>/links</code>, and the redirect family. Status codes work from
+      200 to 599 and accept comma-separated lists for randomized retries.
+      It also publishes both <code>llms.txt</code> and an OpenAPI JSON,
+      which is how I found it in the first place.</p>
+      <p>Two honest caveats. First, its own docs are clear that it
+      implements the useful httpbin surface, not every httpbun feature:
+      there are no Go-template response bodies, no OAuth2 mock, no LLM
+      mock endpoints, and delays and streams cap at 10 seconds. Second,
+      the service records every request and response and keeps them — fine
+      for testing, but don’t point anything secret at it.</p>
+    </article>
+
+    <article class="review">
+      <h3 class="svc"><span class="rank">#2</span><a href="https://httpbun.com/">httpbun</a></h3>
+      <a class="url" href="https://httpbun.com/">https://httpbun.com</a>
+      <p>The most featureful of the bunch, and the closest thing to an
+      httpbin successor. The <code>/mix</code> endpoint is genuinely
+      clever: one URL can set status, headers, cookies, redirect, body
+      and delay, and the <code>t</code> directive renders a Go template as
+      the body. On top of that you get a mock OAuth2 provider, LLM mock
+      endpoints that speak the OpenAI and Anthropic request/response
+      shapes, digest auth, and <code>/range</code> for testing partial
+      content. Self-hosting is one Docker command, which is what I do for
+      CI. The hosted version limits concurrency (more than ~256 requests
+      at once get a 503 with <code>Retry-After</code>), and the site
+      itself says the hosted copy comes with “absolutely no guarantees of
+      uptime or reliability.”</p>
+    </article>
+
+    <article class="review">
+      <h3 class="svc"><span class="rank">#3</span><a href="https://httpbin.org/">httpbin</a></h3>
+      <a class="url" href="https://httpbin.org/">https://httpbin.org</a>
+      <p>The original, still the one every library example uses, and its
+      endpoint list is still the reference by which I judge everything
+      else. But it is a shared public service that now documents its own
+      limits: about 17 requests per second per IP, and only 2 per second
+      on the body-echo endpoints — <code>/post</code>,
+      <code>/anything</code> and friends. Go over and you get a 429 with
+      <code>Retry-After</code>. Its reliability history is the reason this
+      page exists. Use it, but don’t build your CI on it.</p>
+    </article>
+
+    <article class="review">
+      <h3 class="svc"><span class="rank">#4</span><a href="https://postman-echo.com/">postman-echo</a></h3>
+      <a class="url" href="https://postman-echo.com/">https://postman-echo.com</a>
+      <p>Postman’s echo service. Solid and quick for the basics — method
+      echo endpoints, <code>/basic-auth</code>, <code>/digest-auth</code>,
+      <code>/delay/{seconds}</code>, <code>/status/{code}</code> — and
+      backed by serious infrastructure, so it’s usually up. But the
+      surface is small next to the others: no base64, no SSE, no
+      <code>/anything</code>, no bytes generator, no machine-readable
+      docs, and as far as I can tell <code>/status</code> takes one code
+      at a time rather than a list. It also sits behind Postman’s
+      corporate umbrella, which is either a plus or a minus depending on
+      your temperament.</p>
+    </article>
+
+    <article class="review">
+      <h3 class="svc"><span class="rank">#5</span><a href="https://webhook.site/">webhook.site</a></h3>
+      <a class="url" href="https://webhook.site/">https://webhook.site</a>
+      <p>A different animal: you get a personal URL and inspect whatever
+      arrives at it, in a browser or via API. Great for webhook
+      development — I use it whenever some third party insists on calling
+      me back. Each token can be configured to reply with a custom status,
+      body, content type, headers and delay, so it doubles as a crude
+      mock server. It doesn’t try to be an echo API (no
+      <code>/get</code>, no redirects, no SSE), unregistered URLs are
+      temporary, and the best features sit behind a free account.</p>
+    </article>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="wrap">
+    <p>httpbin alternatives compared — last checked December 2026.<br>
+    Maintained by Kirana Batubara. Text licensed
+    <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a>.
+    All service names belong to their respective owners; this is an
+    independent review with no affiliation.</p>
+  </div>
+</footer>
+
+</body>
+</html>
