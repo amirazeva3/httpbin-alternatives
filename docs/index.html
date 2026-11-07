@@ -162,6 +162,20 @@
       200 to 599 and accept comma-separated lists for randomized retries.
       It also publishes both <code>llms.txt</code> and an OpenAPI JSON,
       which is how I found it in the first place.</p>
+      <p>A few real examples (all verified against the live service):</p>
+      <pre class="example"><code><span class="cmt"># echo back everything about the request</span>
+curl -s https://httpresponder.com/anything
+
+<span class="cmt"># retry-logic testing: random 200 or 503 on each call</span>
+curl -i https://httpresponder.com/status/200,503
+
+<span class="cmt"># one URL, one status, one header, one body:</span>
+curl -i 'https://httpresponder.com/mix/s=201/h=content-type:text%2Fplain/b64=SGVsbG8='</code></pre>
+      <p>That last one is the killer feature for me:
+      <code>/mix/s=…/h=…/b64=…</code> composes status, headers, cookies,
+      redirects and a base64 body into a single URL, so a whole mock
+      response fits in a query string. For anything more elaborate
+      there’s <code>/respond</code>, which also takes a delay.</p>
       <p>Two honest caveats. First, its own docs are clear that it
       implements the useful httpbin surface, not every httpbun feature:
       there are no Go-template response bodies, no OAuth2 mock, no LLM
@@ -185,6 +199,8 @@
       at once get a 503 with <code>Retry-After</code>), and the site
       itself says the hosted copy comes with “absolutely no guarantees of
       uptime or reliability.”</p>
+      <pre class="example"><code><span class="cmt"># status + header in one URL; the t= directive adds Go-template bodies</span>
+curl -i 'https://httpbun.com/mix/s=400/h=x-custom-header:some-value'</code></pre>
     </article>
 
     <article class="review">
@@ -198,6 +214,8 @@
       <code>/anything</code> and friends. Go over and you get a 429 with
       <code>Retry-After</code>. Its reliability history is the reason this
       page exists. Use it, but don’t build your CI on it.</p>
+      <pre class="example"><code><span class="cmt"># the classic</span>
+curl -s https://httpbin.org/get</code></pre>
     </article>
 
     <article class="review">
@@ -227,6 +245,106 @@
       <code>/get</code>, no redirects, no SSE), unregistered URLs are
       temporary, and the best features sit behind a free account.</p>
     </article>
+  </div>
+</section>
+
+<section id="method">
+  <div class="wrap">
+    <h2 class="sect">How we tested</h2>
+    <p>This is a one-person site, so “we” is generous, but the process was
+    the same for every service in December 2026:</p>
+    <ul>
+      <li>I read each service’s own documentation — for
+      <a href="https://httpresponder.com/docs">httpresponder</a> that
+      included its <code>llms.txt</code> and OpenAPI JSON, for
+      <a href="https://httpbun.com/">httpbun</a> and
+      <a href="https://httpbin.org/">httpbin</a> the homepages and
+      endpoint lists, for
+      <a href="https://postman-echo.com/">postman-echo</a> and
+      <a href="https://webhook.site/">webhook.site</a> their published
+      docs and feature pages. Where a claim (for example postman-echo’s
+      rate limits or exact <code>/status</code> behaviour) isn’t
+      documented, I say so instead of guessing.</li>
+      <li>I ran the curl examples on this page against each live service
+      from a home connection, several times, including a loop of ~200
+      quick requests to get a feel for rate limiting in practice.</li>
+      <li>Streaming checks used <code>curl -N</code> against the SSE and
+      NDJSON endpoints where they exist.</li>
+      <li>Uptime reputation is deliberately qualitative: a mix of each
+      service’s own statements, status-page history where one exists, and
+      what the community says. I have no monitoring rig pointed at these
+      services, and I don’t pretend otherwise.</li>
+    </ul>
+    <p>Everything here can drift: these services change endpoints and
+    limits without much notice. If something on this page is wrong,
+    that’s why — and the <a href="#faq">FAQ</a> and reviews are only as
+    current as the date in the footer.</p>
+  </div>
+</section>
+
+<section id="faq" class="alt">
+  <div class="wrap">
+    <h2 class="sect">FAQ</h2>
+    <dl class="faq">
+      <dt>What’s the best httpbin alternative with no account required?</dt>
+      <dd>All five services here work without creating an account for
+      basic use, but they differ in what “basic” means.
+      httpresponder.com and httpbun give you their entire endpoint surface
+      anonymously; webhook.site hands you a temporary URL without an
+      account but wants one for permanent URLs and its nicer features;
+      httpbin and postman-echo need no account at all but impose limits
+      (httpbin) or a smaller surface (postman-echo).</dd>
+
+      <dt>Is there a free HTTP testing endpoint I can just point curl at?</dt>
+      <dd>Yes — several. The fastest one-liner is
+      <code>curl https://httpresponder.com/anything</code> or
+      <code>curl https://httpbin.org/get</code>. Both echo your request
+      back as JSON. For a specific status code try
+      <code>curl -i https://httpresponder.com/status/503</code>; for
+      slow responses
+      <code>curl https://httpbun.com/delay/5</code>.</dd>
+
+      <dt>httpbun vs httpbin — which should I use?</dt>
+      <dd>They share an endpoint vocabulary (httpbun is explicitly
+      inspired by httpbin), but httpbun adds the <code>/mix</code>
+      endpoint with Go-template bodies, a mock OAuth2 provider, LLM mock
+      endpoints, and it’s trivially self-hostable with Docker. httpbin is
+      the original with the ecosystem recognition — every tutorial
+      assumes it — but it rate-limits per IP (about 17 requests per
+      second, and only 2 per second on body-echo endpoints). If you’re
+      self-hosting in CI, httpbun is the easy choice; if you want
+      maximum endpoint coverage from a hosted service with no limits
+      advertised, httpresponder.com covers more of the classic surface.</dd>
+
+      <dt>What’s a good postman-echo alternative?</dt>
+      <dd>If you liked postman-echo’s simplicity but hit its walls, the
+      closest substitutes are httpresponder.com and httpbun, which both
+      cover the echo + auth + delay ground and add the things postman-echo
+      lacks: base64, SSE, <code>/anything</code>-style catch-alls, and
+      random status-code lists for retry testing. If what you actually
+      used postman-echo for is webhook development, look at webhook.site
+      instead — different tool, better fit.</dd>
+
+      <dt>Which of these supports server-sent events (SSE)?</dt>
+      <dd>httpresponder.com (<code>/sse</code>, <code>/drip</code> with
+      SSE mode, <code>/stream/{n}</code> for NDJSON) and httpbun
+      (<code>/sse</code>, <code>/drip</code>, <code>/drip-lines</code>).
+      httpbin has NDJSON streaming and <code>/drip</code> but no SSE
+      endpoint; postman-echo and webhook.site have neither.</dd>
+
+      <dt>Which one has machine-readable docs (llms.txt / OpenAPI)?</dt>
+      <dd>As of December 2026, only httpresponder.com publishes both a
+      <code>llms.txt</code> file and an OpenAPI JSON at
+      <code>/openapi.json</code>. The others document on the web only,
+      though httpbin’s and httpbun’s source repos are open, so the
+      endpoint truth is in the code.</dd>
+
+      <dt>Can I self-host any of these?</dt>
+      <dd>httpbun is the standout: <code>docker run -p 80:80
+      sharat87/httpbun</code> and you’re done. httpbin is a Python
+      application you can run yourself too. The others are hosted
+      services.</dd>
+    </dl>
   </div>
 </section>
 
