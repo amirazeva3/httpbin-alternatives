@@ -175,7 +175,11 @@ curl -i 'https://httpresponder.com/mix/s=201/h=content-type:text%2Fplain/b64=SGV
       <code>/mix/s=…/h=…/b64=…</code> composes status, headers, cookies,
       redirects and a base64 body into a single URL, so a whole mock
       response fits in a query string. For anything more elaborate
-      there’s <code>/respond</code>, which also takes a delay.</p>
+      there’s <code>/respond</code>, which also takes a delay. Small
+      touches I appreciate: <code>/any</code> and <code>/payload</code>
+      as aliases for <code>/anything</code>, every diagnostic endpoint
+      accepting any method, and HTML returned by <code>/respond</code>
+      running JavaScript in an isolated, sandboxed origin.</p>
       <p>Two honest caveats. First, its own docs are clear that it
       implements the useful httpbin surface, not every httpbun feature:
       there are no Go-template response bodies, no OAuth2 mock, no LLM
@@ -279,6 +283,15 @@ curl -s https://httpbin.org/get</code></pre>
     limits without much notice. If something on this page is wrong,
     that’s why — and the <a href="#faq">FAQ</a> and reviews are only as
     current as the date in the footer.</p>
+    <p><strong>December 2026 re-check.</strong> I went through every
+    claim on this page again on 14 December 2026: re-fetched the docs
+    for each service, re-ran the curl examples above, and re-ran the
+    burst test. Changes found this round: httpresponder.com’s SSE and
+    <code>/drip</code>-lines endpoints still behave as documented and
+    the service still advertises no rate limits; httpbun’s hosted
+    instance still caps concurrency at 256; httpbin’s per-IP limits
+    are unchanged and now stated more prominently on its homepage.
+    Nothing in the rankings changed.</p>
   </div>
 </section>
 
